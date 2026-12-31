@@ -1,10 +1,13 @@
 
+
 <!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#183746">
 <title>Home Design AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -17,10 +20,16 @@ header{
  background:#183746;
  color:white;
  text-align:center;
- padding:22px 10px;
+ padding:20px 10px;
 }
-header h1{margin:0;font-size:26px}
-header p{margin:8px 0 0;color:#d6e4e9}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0}
+.lang{
+ width:auto;
+ padding:9px 18px;
+ background:#e4f0f3;
+ color:#183746;
+}
 .container{padding:15px;max-width:700px;margin:auto}
 h2{font-size:20px}
 .grid{
@@ -32,7 +41,7 @@ h2{font-size:20px}
  background:white;
  border:1px solid #dce4e8;
  border-radius:14px;
- padding:16px 8px;
+ padding:17px 8px;
  text-align:center;
  cursor:pointer;
  font-size:16px;
@@ -40,6 +49,7 @@ h2{font-size:20px}
 }
 .feature span{display:block;font-size:30px;margin-bottom:8px}
 .feature:active{background:#dcecf1}
+.feature.active{border:2px solid #1d596c}
 .panel{
  background:white;
  border-radius:14px;
@@ -73,156 +83,385 @@ button.secondary{background:#526b77}
  align-items:center;
  justify-content:center;
  overflow:hidden;
+ text-align:center;
+ padding:10px;
 }
 .preview img{width:100%;display:block}
-#editor{display:none}
 small{color:#64747c}
+#editor{display:none}
+#referenceArea{display:none}
+#status{
+ margin-top:12px;
+ padding:12px;
+ border-radius:9px;
+ background:#edf4f6;
+ line-height:1.7;
+}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>🏡 HOME DESIGN AI</h1>
-<p>اپنے خوابوں کا گھر خود ڈیزائن کریں</p>
+<p data-t="subtitle">اپنے خوابوں کا گھر خود ڈیزائن کریں</p>
+<button class="lang" onclick="toggleLanguage()" id="langBtn">
+English
+</button>
 </header>
 
 <div class="container">
 
-<h2>اپنا ڈیزائن منتخب کریں</h2>
+<h2 data-t="choose">اپنا ڈیزائن منتخب کریں</h2>
 
 <div class="grid">
-<div class="feature" onclick="openFeature('front')">
-<span>🏠</span>فرنٹ ڈیزائن
+
+<div class="feature active" onclick="openFeature('front',this)">
+<span>🏠</span><span data-t="front">فرنٹ ڈیزائن</span>
 </div>
-<div class="feature" onclick="openFeature('interior')">
-<span>🛋️</span>اندرونی ڈیزائن
+
+<div class="feature" onclick="openFeature('interior',this)">
+<span>🛋️</span><span data-t="interior">اندرونی ڈیزائن</span>
 </div>
-<div class="feature" onclick="openFeature('map')">
-<span>📐</span>گھر کا نقشہ
+
+<div class="feature" onclick="openFeature('map',this)">
+<span>📐</span><span data-t="map">گھر کا نقشہ</span>
 </div>
-<div class="feature" onclick="openFeature('color')">
-<span>🎨</span>کلر ڈیزائن
+
+<div class="feature" onclick="openFeature('color',this)">
+<span>🎨</span><span data-t="color">کلر ڈیزائن</span>
 </div>
+
 </div>
 
 <div class="panel" id="workspace">
-<h2 id="heading">گھر کا ڈیزائن بنائیں</h2>
-<p id="description">اپنے گھر کی تصویر اپلوڈ کریں۔</p>
 
-<label>اپنے گھر کی تصویر منتخب کریں</label>
+<h2 id="heading">گھر کا فرنٹ ڈیزائن</h2>
+<p id="description">اپنے گھر اور پسندیدہ ڈیزائن کی تصاویر اپلوڈ کریں۔</p>
+
+<label data-t="homeUpload">اپنے گھر کی تصویر منتخب کریں</label>
 <input type="file" id="homeImage" accept="image/*">
 
 <div class="preview" id="preview">
 تصویر یہاں نظر آئے گی
 </div>
 
-<div id="referenceArea" style="display:none">
-<label>جس گھر کا ڈیزائن پسند ہے اس کی تصویر</label>
+<div id="referenceArea">
+
+<label data-t="referenceUpload">پسندیدہ ڈیزائن کی تصویر</label>
 <input type="file" id="referenceImage" accept="image/*">
+
 <div class="preview" id="referencePreview">
 ریفرنس ڈیزائن
 </div>
+
 </div>
 
-<div id="editor" >
-<h3>اپنے ڈیزائن میں تبدیلی کریں</h3>
+<div id="editor">
 
-<label>ڈیزائن کا حصہ منتخب کریں</label>
+<h3 data-t="editTitle">اپنے ڈیزائن میں تبدیلی کریں</h3>
+
+<label data-t="part">ڈیزائن کا حصہ منتخب کریں</label>
+
 <select id="part">
-<option>دیوار</option>
-<option>بارڈر</option>
-<option>کالم</option>
-<option>کھڑکی</option>
-<option>دروازہ</option>
-<option>چھت</option>
-<option>اپنی مرضی کا حصہ</option>
+<option value="wall" data-t="wall">دیوار</option>
+<option value="border" data-t="border">بارڈر</option>
+<option value="column" data-t="column">کالم</option>
+<option value="window" data-t="window">کھڑکی</option>
+<option value="door" data-t="door">دروازہ</option>
+<option value="roof" data-t="roof">چھت</option>
+<option value="custom" data-t="custom">اپنی مرضی کا حصہ</option>
 </select>
 
-<label>رنگ منتخب کریں</label>
+<label data-t="pickColor">رنگ منتخب کریں</label>
 <input type="color" id="paint" value="#d4b18a">
 
-<button onclick="paintImage()">رنگ لگائیں</button>
-<small>یہ بنیادی کلر پریویو ہے۔ منتخب حصے کی حقیقی AI ایڈیٹنگ اگلے مرحلے میں شامل ہوگی۔</small>
+<button onclick="paintImage()" data-t="applyColor">
+رنگ لگائیں
+</button>
+
+<small data-t="colorNote">
+یہ بنیادی رنگ پریویو ہے، حقیقی منتخب حصے کی AI ایڈیٹنگ کے لیے AI سروس درکار ہوگی۔
+</small>
+
 </div>
 
-<button onclick="startDesign()">AI ڈیزائن تیار کریں</button>
-<button class="secondary" onclick="resetAll()">دوبارہ شروع کریں</button>
+<button onclick="startDesign()" data-t="generate">
+AI ڈیزائن تیار کریں
+</button>
+
+<button class="secondary" onclick="downloadImage()" data-t="download">
+تصویر ڈاؤن لوڈ کریں
+</button>
+
+<button class="secondary" onclick="resetAll()" data-t="reset">
+دوبارہ شروع کریں
+</button>
+
+<div id="status" data-t="welcome">
+اپنے گھر کی تصویر اپلوڈ کرکے ڈیزائن شروع کریں۔
 </div>
 
+</div>
 </div>
 
 <script>
-let currentFeature="front";
 
-function openFeature(type){
- currentFeature=type;
- const titles={
-  front:"گھر کا فرنٹ ڈیزائن",
-  interior:"گھر کا اندرونی ڈیزائن",
-  map:"گھر کا نقشہ",
-  color:"گھر کے رنگوں کا ڈیزائن"
- };
- const descriptions={
-  front:"اپنے گھر اور پسندیدہ فرنٹ ڈیزائن کی تصاویر اپلوڈ کریں۔",
-  interior:"کمرے یا کچن کی تصویر اپلوڈ کریں۔",
-  map:"اپنے گھر کے نقشے کے لیے تصویر اپلوڈ کریں۔",
-  color:"اپنے گھر کی تصویر اپلوڈ کرکے رنگ منتخب کریں۔"
- };
- document.getElementById("heading").innerText=titles[type];
- document.getElementById("description").innerText=descriptions[type];
- document.getElementById("referenceArea").style.display=
-  type==="front"?"block":"none";
- document.getElementById("editor").style.display=
-  type==="front"||type==="color"?"block":"none";
- document.getElementById("workspace").scrollIntoView({behavior:"smooth"});
+let currentFeature="front";
+let language="ur";
+let originalImage=null;
+let referenceImage=null;
+let colorValue="#d4b18a";
+
+const translations={
+
+ur:{
+subtitle:"اپنے خوابوں کا گھر خود ڈیزائن کریں",
+choose:"اپنا ڈیزائن منتخب کریں",
+front:"فرنٹ ڈیزائن",
+interior:"اندرونی ڈیزائن",
+map:"گھر کا نقشہ",
+color:"کلر ڈیزائن",
+homeUpload:"اپنے گھر کی تصویر منتخب کریں",
+referenceUpload:"پسندیدہ ڈیزائن کی تصویر",
+editTitle:"اپنے ڈیزائن میں تبدیلی کریں",
+part:"ڈیزائن کا حصہ منتخب کریں",
+wall:"دیوار",
+border:"بارڈر",
+column:"کالم",
+window:"کھڑکی",
+door:"دروازہ",
+roof:"چھت",
+custom:"اپنی مرضی کا حصہ",
+pickColor:"رنگ منتخب کریں",
+applyColor:"رنگ لگائیں",
+colorNote:"یہ بنیادی رنگ پریویو ہے، حقیقی منتخب حصے کی AI ایڈیٹنگ کے لیے AI سروس درکار ہوگی۔",
+generate:"AI ڈیزائن تیار کریں",
+download:"تصویر ڈاؤن لوڈ کریں",
+reset:"دوبارہ شروع کریں",
+welcome:"اپنے گھر کی تصویر اپلوڈ کرکے ڈیزائن شروع کریں۔",
+titles:{
+front:"گھر کا فرنٹ ڈیزائن",
+interior:"گھر کا اندرونی ڈیزائن",
+map:"گھر کا نقشہ",
+color:"گھر کے رنگوں کا ڈیزائن"
+},
+descriptions:{
+front:"اپنے گھر اور پسندیدہ فرنٹ ڈیزائن کی تصاویر اپلوڈ کریں۔",
+interior:"کمرے یا کچن کی تصویر اپلوڈ کریں۔",
+map:"گھر کے نقشے کی تصویر اپلوڈ کریں۔",
+color:"اپنے گھر کی تصویر اپلوڈ کرکے رنگ منتخب کریں۔"
+},
+preview:"تصویر یہاں نظر آئے گی",
+reference:"ریفرنس ڈیزائن",
+uploadFirst:"پہلے اپنے گھر کی تصویر اپلوڈ کریں۔",
+uploadReference:"فرنٹ ڈیزائن کے لیے پسندیدہ ڈیزائن بھی اپلوڈ کریں۔",
+aiMessage:"تصاویر منتخب ہوگئیں۔ حقیقی AI ڈیزائن بنانے کے لیے AI سروس منسلک کرنا ضروری ہے۔",
+colorMessage:"رنگ کا پریویو تبدیل ہوگیا۔",
+noDownload:"ڈاؤن لوڈ کے لیے پہلے تصویر اپلوڈ کریں۔",
+filename:"home-design"
+},
+
+en:{
+subtitle:"Design Your Dream Home Yourself",
+choose:"Choose Your Design",
+front:"Front Design",
+interior:"Interior Design",
+map:"House Map",
+color:"Color Design",
+homeUpload:"Upload Your Home Image",
+referenceUpload:"Upload Your Favorite Design",
+editTitle:"Customize Your Design",
+part:"Select Design Part",
+wall:"Wall",
+border:"Border",
+column:"Column",
+window:"Window",
+door:"Door",
+roof:"Roof",
+custom:"Custom Part",
+pickColor:"Choose Color",
+applyColor:"Apply Color",
+colorNote:"This is a basic color preview. Actual AI editing of selected areas requires an AI service.",
+generate:"Generate AI Design",
+download:"Download Image",
+reset:"Start Again",
+welcome:"Upload your home image to start designing.",
+titles:{
+front:"Home Front Design",
+interior:"Home Interior Design",
+map:"House Floor Plan",
+color:"Home Color Design"
+},
+descriptions:{
+front:"Upload your home and favorite front design images.",
+interior:"Upload your room or kitchen image.",
+map:"Upload your house plan image.",
+color:"Upload your home image and choose colors."
+},
+preview:"Image will appear here",
+reference:"Reference Design",
+uploadFirst:"Please upload your home image first.",
+uploadReference:"Please upload a favorite design for front design.",
+aiMessage:"Images selected. An AI service is required to generate a real AI design.",
+colorMessage:"Color preview has been changed.",
+noDownload:"Please upload an image before downloading.",
+filename:"home-design"
 }
 
-function showImage(input,box){
+};
+
+function toggleLanguage(){
+ language=language==="ur"?"en":"ur";
+ document.documentElement.lang=language;
+ document.documentElement.dir=language==="ur"?"rtl":"ltr";
+ document.getElementById("langBtn").innerText=
+ language==="ur"?"English":"اردو";
+
+ document.querySelectorAll("[data-t]").forEach(el=>{
+ const key=el.dataset.t;
+ if(translations[language][key]){
+ el.innerText=translations[language][key];
+ }
+ });
+
+ updateFeatureText();
+}
+
+function updateFeatureText(){
+ const t=translations[language];
+ document.getElementById("heading").innerText=
+ t.titles[currentFeature];
+
+ document.getElementById("description").innerText=
+ t.descriptions[currentFeature];
+}
+
+function openFeature(type,element){
+ currentFeature=type;
+
+ document.querySelectorAll(".feature").forEach(el=>{
+ el.classList.remove("active");
+ });
+
+ element.classList.add("active");
+
+ document.getElementById("referenceArea").style.display=
+ type==="front"?"block":"none";
+
+ document.getElementById("editor").style.display=
+ type==="front"||type==="color"?"block":"none";
+
+ updateFeatureText();
+
+ document.getElementById("workspace").scrollIntoView({
+ behavior:"smooth"
+ });
+}
+
+function showImage(input,box,callback){
  const file=input.files[0];
  if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+ alert("Please select an image.");
+ return;
+ }
+
  const url=URL.createObjectURL(file);
- document.getElementById(box).innerHTML=
-  '<img src="'+url+'" alt="Uploaded home design">';
+ const img=document.createElement("img");
+ img.src=url;
+ img.onload=()=>callback(img,url);
+
+ document.getElementById(box).innerHTML="";
+ document.getElementById(box).appendChild(img);
 }
 
 document.getElementById("homeImage").addEventListener("change",function(){
- showImage(this,"preview");
+ showImage(this,"preview",(img,url)=>{
+ originalImage=img;
+ });
 });
 
 document.getElementById("referenceImage").addEventListener("change",function(){
- showImage(this,"referencePreview");
+ showImage(this,"referencePreview",(img,url)=>{
+ referenceImage=img;
+ });
 });
 
 function paintImage(){
- const img=document.querySelector("#preview img");
- if(!img){
-  alert("پہلے اپنے گھر کی تصویر اپلوڈ کریں۔");
-  return;
+ if(!originalImage){
+ alert(translations[language].uploadFirst);
+ return;
  }
+
+ colorValue=document.getElementById("paint").value;
+
+ const img=document.querySelector("#preview img");
  img.style.filter="sepia(.35) saturate(1.4)";
- alert("کلر پریویو تبدیل ہوگیا۔ مکمل منتخب حصے کی کلر ایڈیٹنگ اگلے مرحلے میں شامل ہوگی۔");
+
+ document.getElementById("status").innerText=
+ translations[language].colorMessage;
 }
 
 function startDesign(){
+
+ if(!originalImage){
+ alert(translations[language].uploadFirst);
+ return;
+ }
+
+ if(currentFeature==="front"&&!referenceImage){
+ alert(translations[language].uploadReference);
+ return;
+ }
+
+ document.getElementById("status").innerText=
+ translations[language].aiMessage;
+}
+
+function downloadImage(){
+
+ if(!originalImage){
+ alert(translations[language].noDownload);
+ return;
+ }
+
+ const canvas=document.createElement("canvas");
+ canvas.width=originalImage.naturalWidth;
+ canvas.height=originalImage.naturalHeight;
+
+ const ctx=canvas.getContext("2d");
  const img=document.querySelector("#preview img");
- if(!img){
-  alert("پہلے اپنے گھر کی تصویر اپلوڈ کریں۔");
-  return;
- }
- if(currentFeature==="front" &&
- !document.getElementById("referenceImage").files.length){
-  alert("فرنٹ ڈیزائن ٹرانسفر کے لیے پسندیدہ ڈیزائن کی تصویر بھی اپلوڈ کریں۔");
-  return;
- }
- alert("تصاویر منتخب ہوگئیں! حقیقی AI ڈیزائن جنریشن کے لیے اگلے مرحلے میں AI سروس جوڑیں گے۔");
+
+ ctx.filter=getComputedStyle(img).filter;
+ ctx.drawImage(originalImage,0,0);
+
+ const link=document.createElement("a");
+ link.download=translations[language].filename+".png";
+ link.href=canvas.toDataURL("image/png");
+ link.click();
 }
 
 function resetAll(){
+
  document.getElementById("homeImage").value="";
  document.getElementById("referenceImage").value="";
- document.getElementById("preview").innerHTML="تصویر یہاں نظر آئے گی";
- document.getElementById("referencePreview").innerHTML="ریفرنس ڈیزائن";
+
+ document.getElementById("preview").innerText=
+ translations[language].preview;
+
+ document.getElementById("referencePreview").innerText=
+ translations[language].reference;
+
+ document.getElementById("status").innerText=
+ translations[language].welcome;
+
+ originalImage=null;
+ referenceImage=null;
+
 }
+
 </script>
 </body>
 </html>
